@@ -11,3 +11,4 @@ dist
 result
 
 .devenv
+node_modules

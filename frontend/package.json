@@ -1,6 +1,7 @@
 {
-  "name": "matuda",
+  "name": "@matuda/frontend",
   "version": "0.1.0",
+  "private": true,
   "description": "",
   "type": "module",
   "scripts": {
@@ -8,7 +9,8 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
-    "format": "prettier . --write"
+    "format": "prettier . --write",
+    "tauri": "tauri"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

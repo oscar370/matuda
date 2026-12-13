@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: latest
           cache: "pnpm"
-          cache-dependency-path: "frontend/pnpm-lock.yaml"
+          cache-dependency-path: "pnpm-lock.yaml"
 
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -64,7 +64,6 @@ jobs:
             unzip
 
       - name: install frontend dependencies
-        working-directory: ./frontend
         run: pnpm install
 
       - uses: tauri-apps/tauri-action@v0.6.2

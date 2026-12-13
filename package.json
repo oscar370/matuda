@@ -1,0 +1,13 @@
+{
+  "name": "matuda-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "pnpm --filter @matuda/frontend start",
+    "dev": "pnpm --filter @matuda/frontend dev",
+    "build": "pnpm --filter @matuda/frontend build",
+    "serve": "pnpm --filter @matuda/frontend serve",
+    "format": "pnpm --filter @matuda/frontend format",
+    "tauri": "pnpm --filter @matuda/frontend tauri"
+  }
+}
