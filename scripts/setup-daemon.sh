@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
 DAEMON_PATH="target/release/daemon"
@@ -10,7 +10,7 @@ cd "daemon"
 cargo build --release
 cd ".."
 
-if [! -e $DAEMON_PATH]; then
+if [ ! -e $DAEMON_PATH ]; then
   echo "[ERROR] The daemon binary was not found in: $DAEMON_PATH"
   exit 1
 fi
