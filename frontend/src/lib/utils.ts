@@ -1,6 +1,5 @@
 type SpectaResult<T, E> =
-  | { status: "ok"; data: T }
-  | { status: "error"; error: E };
+  { status: "ok"; data: T } | { status: "error"; error: E };
 
 /**
  * Unpack tauri-specta's response
