@@ -10,6 +10,8 @@
     "build": "vite build",
     "serve": "vite preview",
     "format": "prettier . --write",
+    "lint": "eslint .",
+    "check": "eslint . && prettier . --check",
     "tauri": "tauri"
   },
   "devDependencies": {

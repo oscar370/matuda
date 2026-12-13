@@ -8,6 +8,8 @@
     "build": "pnpm --filter @matuda/frontend build",
     "serve": "pnpm --filter @matuda/frontend serve",
     "format": "pnpm --filter @matuda/frontend format",
+    "lint": "pnpm --filter @matuda/frontend lint",
+    "check": "pnpm --filter @matuda/frontend check",
     "tauri": "pnpm --filter @matuda/frontend tauri"
   }
 }
