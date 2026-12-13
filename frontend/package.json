@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "vite",
-    "dev": "vite",
+    "dev": "../scripts/setup-dev.sh && vite",
     "build": "vite build",
     "serve": "vite preview",
     "format": "prettier . --write",
@@ -33,6 +33,7 @@
     "vite-plugin-solid": "^2.11.12"
   },
   "dependencies": {
+    "@kobalte/core": "^2.1.0",
     "@solid-primitives/storage": "^4.3.4",
     "@solidjs/router": "^0.16.1",
     "@tauri-apps/api": "^2.11.0",
