@@ -1,8 +1,9 @@
 import { RouteSectionProps, useLinkState } from "@solidjs/router";
 import { FileText, Settings, Terminal } from "@lucide/solid";
 import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
+import { For, Loading } from "solid-js";
 import { Sidebar, SidebarContent, SidebarPanel } from "./sidebar";
+import { Spinner } from "./spinner";
 
 const ITEMS = [
   { to: "/service", title: "Service", icon: Terminal },
@@ -34,7 +35,10 @@ function MenuLink(props: {
 export default function AppLayout(props: RouteSectionProps) {
   return (
     <Sidebar>
-      <SidebarContent>{props.children}</SidebarContent>
+      <SidebarContent>
+        {/* Keeps the sidebar visible while a lazy page chunk loads */}
+        <Loading fallback={<Spinner />}>{props.children}</Loading>
+      </SidebarContent>
 
       <SidebarPanel>
         <ul class="menu w-full grow gap-1">
