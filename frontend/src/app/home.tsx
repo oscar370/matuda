@@ -7,9 +7,12 @@ export default function Home() {
   const isAppInit = createMemo(() => getIsAppInit());
   const navigate = useNavigate();
 
-  createEffect(() => {
-    if (isAppInit()) navigate("/service", { replace: true });
-  });
+  createEffect(
+    () => isAppInit(),
+    (init) => {
+      if (init) navigate("/service", { replace: true });
+    },
+  );
 
   return (
     <main class="flex h-dvh w-full flex-col items-center justify-center gap-1">

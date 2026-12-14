@@ -18,12 +18,16 @@ export function CheckUpdates() {
         res.daemon.version !== appStore.daemon
       ) {
         await unwrap(commands.installDaemon(res.daemon.url));
-        setAppStore({ daemon: res.daemon.version });
+        setAppStore((d) => {
+          d.daemon = res.daemon.version;
+        });
       }
 
       if (res.matugen.version !== appStore.matugen) {
         await unwrap(commands.installMatugen(res.matugen.url));
-        setAppStore({ matugen: res.matugen.version });
+        setAppStore((d) => {
+          d.matugen = res.matugen.version;
+        });
       }
     } catch (error) {
       console.log(error);

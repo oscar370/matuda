@@ -1,5 +1,5 @@
 import type { ComponentProps } from "@solidjs/web";
-import { createMemo, splitProps } from "solid-js";
+import { createMemo, omit } from "solid-js";
 
 type NumberInputProps = ComponentProps<"input"> & {
   name: string;
@@ -8,16 +8,16 @@ type NumberInputProps = ComponentProps<"input"> & {
 };
 
 export function NumberInput(props: NumberInputProps) {
-  const [rest, inputProps] = splitProps(props, ["value", "label"]);
+  const inputProps = omit(props, "value", "label");
 
   const getValue = createMemo<number | undefined>((prevValue) =>
-    !Number.isNaN(rest.value) ? rest.value : prevValue,
+    !Number.isNaN(props.value) ? props.value : prevValue,
   );
 
   return (
     <label>
       <span>
-        {rest.label} {inputProps.required && <span class="text-error">*</span>}
+        {props.label} {inputProps.required && <span class="text-error">*</span>}
       </span>
 
       <input

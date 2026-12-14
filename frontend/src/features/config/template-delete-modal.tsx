@@ -1,11 +1,11 @@
 import { ConfigTomlDto } from "@/lib/bindings";
 import { Trash } from "@lucide/solid";
-import { SetStoreFunction } from "solid-js";
+import { StoreSetter } from "solid-js";
 import { Portal } from "@solidjs/web";
 
 type TemplateModalProps = {
   store: ConfigTomlDto;
-  setStore: SetStoreFunction<ConfigTomlDto>;
+  setStore: StoreSetter<ConfigTomlDto>;
   index: number;
 };
 
@@ -13,9 +13,9 @@ export function TemplateDeleteModal(props: TemplateModalProps) {
   let modalRef: HTMLDialogElement | undefined;
 
   function handleDelete() {
-    props.setStore("templates", (templates) =>
-      templates.filter((_, i) => i !== props.index),
-    );
+    props.setStore((d) => {
+      d.templates.splice(props.index, 1);
+    });
     modalRef?.close();
   }
 

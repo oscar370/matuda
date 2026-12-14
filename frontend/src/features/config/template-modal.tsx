@@ -1,11 +1,11 @@
 import { TextInput } from "@/components/text-input";
 import { ConfigTomlDto, TemplateItemDto } from "@/lib/bindings";
-import { createStore, SetStoreFunction } from "solid-js";
+import { createStore, StoreSetter } from "solid-js";
 import { Portal } from "@solidjs/web";
 
 type TemplateModalProps = {
   store: ConfigTomlDto;
-  setStore: SetStoreFunction<ConfigTomlDto>;
+  setStore: StoreSetter<ConfigTomlDto>;
 };
 
 const defaultTemplate: TemplateItemDto = {
@@ -26,8 +26,12 @@ export function TemplateModal(props: TemplateModalProps) {
   const handleSubmit = (e: Event) => {
     e.preventDefault();
     if (!draft.key || !draft.input_path) return;
-    props.setStore("templates", (templates) => [...templates, { ...draft }]);
-    setDraft({ ...defaultTemplate });
+    props.setStore((d) => {
+      d.templates.push({ ...draft });
+    });
+    setDraft((d) => {
+      Object.assign(d, defaultTemplate);
+    });
     modalRef?.close();
   };
 
@@ -48,14 +52,22 @@ export function TemplateModal(props: TemplateModalProps) {
                   label="Name"
                   name="key"
                   value={draft.key}
-                  onInput={(e) => setDraft("key", e.currentTarget.value)}
+                  onInput={(e) =>
+                    setDraft((d) => {
+                      d.key = e.currentTarget.value;
+                    })
+                  }
                   required
                 />
                 <TextInput
                   label="Input path"
                   name="input_path"
                   value={draft.input_path}
-                  onInput={(e) => setDraft("input_path", e.currentTarget.value)}
+                  onInput={(e) =>
+                    setDraft((d) => {
+                      d.input_path = e.currentTarget.value;
+                    })
+                  }
                   required
                 />
                 <TextInput
@@ -63,20 +75,30 @@ export function TemplateModal(props: TemplateModalProps) {
                   name="output_path"
                   value={draft.output_path ?? ""}
                   onInput={(e) =>
-                    setDraft("output_path", e.currentTarget.value || null)
+                    setDraft((d) => {
+                      d.output_path = e.currentTarget.value || null;
+                    })
                   }
                 />
                 <TextInput
                   label="Pre hook"
                   name="pre_hook"
                   value={draft.pre_hook ?? ""}
-                  onInput={(e) => setDraft("pre_hook", e.currentTarget.value)}
+                  onInput={(e) =>
+                    setDraft((d) => {
+                      d.pre_hook = e.currentTarget.value;
+                    })
+                  }
                 />
                 <TextInput
                   label="Post hook"
                   name="post_hook"
                   value={draft.post_hook ?? ""}
-                  onInput={(e) => setDraft("post_hook", e.currentTarget.value)}
+                  onInput={(e) =>
+                    setDraft((d) => {
+                      d.post_hook = e.currentTarget.value;
+                    })
+                  }
                 />
               </fieldset>
 

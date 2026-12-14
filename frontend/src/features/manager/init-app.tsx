@@ -14,7 +14,10 @@ export function InitApp() {
     try {
       setIsPending(true);
       const res = await unwrap(commands.initApp());
-      setAppStore(res);
+      setAppStore((d) => {
+        d.daemon = res.daemon;
+        d.matugen = res.matugen;
+      });
       navigate("/service");
     } catch (error) {
       console.log(error);

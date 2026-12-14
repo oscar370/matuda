@@ -11,7 +11,7 @@ import {
   createStore,
   For,
   Show,
-  unwrap,
+  snapshot,
 } from "solid-js";
 import { toast } from "solid-sonner";
 import {
@@ -41,17 +41,21 @@ export function ConfigForm() {
 
   const [isSubmitting, setIsSubmitting] = createSignal(false);
 
-  createEffect(() => {
-    const config = configToml();
-    if (!config) return;
-    setStore(config);
-  });
+  createEffect(
+    () => configToml(),
+    (config) => {
+      if (config)
+        setStore((d) => {
+          Object.assign(d, config);
+        });
+    },
+  );
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await unwrapResult(commands.saveNewConfig(unwrap(store)));
+      await unwrapResult(commands.saveNewConfig(snapshot(store)));
       toast.success("The config have been saved");
     } catch (error) {
       console.log(error);
@@ -69,7 +73,9 @@ export function ConfigForm() {
           name="app.color_schema"
           value={store.app.color_schema}
           onInput={(e) =>
-            setStore("app", "color_schema", e.currentTarget.value)
+            setStore((d) => {
+              d.app.color_schema = e.currentTarget.value;
+            })
           }
           required
         >
@@ -83,7 +89,9 @@ export function ConfigForm() {
           name="app.contrast"
           value={store.app.contrast}
           onInput={(e) =>
-            setStore("app", "contrast", Number(e.currentTarget.value))
+            setStore((d) => {
+              d.app.contrast = Number(e.currentTarget.value);
+            })
           }
           required
           step={0.1}
@@ -95,7 +103,11 @@ export function ConfigForm() {
           label="Mode"
           name="app.mode"
           value={store.app.mode}
-          onInput={(e) => setStore("app", "mode", e.currentTarget.value)}
+          onInput={(e) =>
+            setStore((d) => {
+              d.app.mode = e.currentTarget.value;
+            })
+          }
           required
         >
           <option value="dark">Dark</option>
@@ -107,7 +119,9 @@ export function ConfigForm() {
           name="app.resize_filter"
           value={store.app.resize_filter}
           onInput={(e) =>
-            setStore("app", "resize_filter", e.currentTarget.value)
+            setStore((d) => {
+              d.app.resize_filter = e.currentTarget.value;
+            })
           }
           required
         >
@@ -121,7 +135,9 @@ export function ConfigForm() {
           name="app.fallback_color"
           value={store.app.fallback_color}
           onInput={(e) =>
-            setStore("app", "fallback_color", e.currentTarget.value)
+            setStore((d) => {
+              d.app.fallback_color = e.currentTarget.value;
+            })
           }
           type="color"
           required
@@ -131,7 +147,11 @@ export function ConfigForm() {
           label="“Good” preferred color"
           name="app.prefer"
           value={store.app.prefer}
-          onInput={(e) => setStore("app", "prefer", e.currentTarget.value)}
+          onInput={(e) =>
+            setStore((d) => {
+              d.app.prefer = e.currentTarget.value;
+            })
+          }
           required
         >
           <For each={GOOD_PREFER_COLORS}>
