@@ -1,7 +1,7 @@
 import { TextInput } from "@/components/text-input";
 import { ConfigTomlDto, TemplateItemDto } from "@/lib/bindings";
 import { Pencil } from "@lucide/solid";
-import { createEffect, createStore, StoreSetter } from "solid-js";
+import { createStore, StoreSetter } from "solid-js";
 import { Portal } from "@solidjs/web";
 
 type TemplateModalProps = {
@@ -13,23 +13,13 @@ type TemplateModalProps = {
 
 export function TemplateEditModal(props: TemplateModalProps) {
   let modalRef: HTMLDialogElement | undefined;
-  // Seed with an empty draft: reading props in the component body is
-  // untracked in Solid 2. The split effect below syncs it from props.
-  const [draft, setDraft] = createStore<TemplateItemDto>({
-    key: "",
-    input_path: "",
-    output_path: null,
-    pre_hook: "",
-    post_hook: "",
-  });
-
-  createEffect(
-    () => ({ ...props.values }),
-    (values) => {
-      setDraft((d) => {
-        Object.assign(d, values);
-      });
+  // Draft derived from props: the derive tracks props.values, so the draft is
+  // recomputed when the saved template changes. Local edits persist until then.
+  const [draft, setDraft] = createStore<TemplateItemDto>(
+    (d) => {
+      Object.assign(d, props.values);
     },
+    { key: "", input_path: "", output_path: null, pre_hook: "", post_hook: "" },
   );
 
   const handleSubmit = (e: Event) => {
