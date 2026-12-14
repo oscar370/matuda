@@ -1,6 +1,5 @@
 /* @refresh reload */
 import { Router } from "@solidjs/router";
-import "solid-devtools";
 import { render } from "solid-js/web";
 import "./index.css";
 import { routes } from "./routes";

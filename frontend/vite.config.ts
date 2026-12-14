@@ -1,13 +1,12 @@
 import path from "path";
-import devtools from "solid-devtools/vite";
 import { defineConfig } from "vite";
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
   clearScreen: false,
-  plugins: [devtools(), solidPlugin()],
+  plugins: [solidPlugin()],
   server: {
     port: 3000,
     strictPort: true,
