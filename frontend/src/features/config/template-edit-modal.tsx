@@ -35,8 +35,10 @@ export function TemplateEditModal(props: TemplateModalProps) {
   const handleSubmit = (e: Event) => {
     e.preventDefault();
     if (!draft.key || !draft.input_path) return;
+    const index = props.index;
+    const item = { ...draft };
     props.setStore((d) => {
-      d.templates[props.index] = { ...draft };
+      d.templates[index] = item;
     });
     modalRef?.close();
   };

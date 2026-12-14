@@ -13,8 +13,9 @@ export function TemplateDeleteModal(props: TemplateModalProps) {
   let modalRef: HTMLDialogElement | undefined;
 
   function handleDelete() {
+    const index = props.index;
     props.setStore((d) => {
-      d.templates.splice(props.index, 1);
+      d.templates.splice(index, 1);
     });
     modalRef?.close();
   }
