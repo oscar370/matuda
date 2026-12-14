@@ -1,3 +1,4 @@
+import { ErrorContent } from "@/components/error-content";
 import { NumberInput } from "@/components/number-input";
 import { Select } from "@/components/select";
 import { Spinner } from "@/components/spinner";
@@ -9,7 +10,9 @@ import {
   createMemo,
   createSignal,
   createStore,
+  Errored,
   For,
+  Loading,
   Show,
   snapshot,
 } from "solid-js";
@@ -25,6 +28,17 @@ import { TemplateEditModal } from "./template-edit-modal";
 import { TemplateModal } from "./template-modal";
 
 export function ConfigForm() {
+  return (
+    <Errored fallback={<ErrorContent />}>
+      <Loading fallback={<Spinner />}>
+        <ConfigFormContent />
+      </Loading>
+    </Errored>
+  );
+}
+
+// Reads the async query under the Loading/Errored boundaries above
+function ConfigFormContent() {
   const configToml = createMemo(() => getConfig());
 
   const [store, setStore] = createStore<ConfigTomlDto>({
