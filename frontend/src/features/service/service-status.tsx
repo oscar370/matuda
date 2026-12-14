@@ -1,4 +1,5 @@
 import { ErrorContent } from "@/components/error-content";
+import { Spinner } from "@/components/spinner";
 import { revalidate } from "@solidjs/router";
 import { createMemo, Errored, Loading, onSettled, refresh } from "solid-js";
 import { getServiceStatus } from "./service.service";
@@ -20,7 +21,7 @@ export function ServiceStatus() {
     <section class="space-y-2">
       <div class="mockup-code w-full" aria-label="service status">
         <Errored fallback={<ErrorContent />}>
-          <Loading>
+          <Loading fallback={<Spinner />}>
             <pre class="px-2 whitespace-pre-wrap">{serviceStatus()}</pre>
           </Loading>
         </Errored>
