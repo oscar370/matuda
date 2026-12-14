@@ -10,7 +10,9 @@ type NumberInputProps = ComponentProps<"input"> & {
 export function NumberInput(props: NumberInputProps) {
   const inputProps = omit(props, "value", "label");
 
-  const getValue = createMemo<number | undefined>((prevValue) =>
+  // Keep the last valid number while the input holds NaN. `prevValue` is
+  // undefined on the first run (Solid 2 has no initial memo value).
+  const getValue = createMemo<number | undefined>((prevValue?: number) =>
     !Number.isNaN(props.value) ? props.value : prevValue,
   );
 
