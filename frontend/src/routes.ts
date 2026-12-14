@@ -40,7 +40,7 @@ const routes = [
   },
 ] satisfies RouteDefinition[];
 
-export const Router = createRouter({
+export const AppRouter = createRouter({
   routes,
   history: browserHistory(),
   scrollRestoration: false,

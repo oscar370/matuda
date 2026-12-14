@@ -21,4 +21,12 @@ export default defineConfig([
     },
     rules: {},
   },
+  {
+    // eslint-plugin-solid targets Solid 1 semantics and flags valid Solid 2 code
+    // (store APIs from "solid-js", handlers inside Portal, onSettled, makePersisted)
+    rules: {
+      "solid/imports": "off",
+      "solid/reactivity": "off",
+    },
+  },
 ]);
