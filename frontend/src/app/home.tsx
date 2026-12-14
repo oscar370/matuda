@@ -2,8 +2,7 @@ import { ErrorContent } from "@/components/error-content";
 import { Spinner } from "@/components/spinner";
 import { InitApp } from "@/features/manager/init-app";
 import { getIsAppInit } from "@/features/manager/manager.service";
-import { useNavigate } from "@solidjs/router";
-import { createEffect, createMemo, Errored, Loading } from "solid-js";
+import { Errored, Loading, Show } from "solid-js";
 
 export default function Home() {
   return (
@@ -17,22 +16,14 @@ export default function Home() {
   );
 }
 
-// Reads the async query under the Loading/Errored boundaries above
+// Reads the async query under the Loading/Errored boundaries above. When the
+// app is already initialized the query redirects to /service and the read stays
+// pending, so the spinner shows instead of this content.
 function HomeContent() {
-  const isAppInit = createMemo(() => getIsAppInit());
-  const navigate = useNavigate();
-
-  createEffect(
-    () => isAppInit(),
-    (init) => {
-      if (init) navigate("/service", { replace: true });
-    },
-  );
-
   return (
-    <>
+    <Show when={!getIsAppInit()}>
       <span>This will download the binaries and configure Matugen</span>
       <InitApp />
-    </>
+    </Show>
   );
 }

@@ -2,7 +2,8 @@ import { Spinner } from "@/components/spinner";
 import { commands } from "@/lib/bindings";
 import { unwrap } from "@/lib/utils";
 import { setAppStore } from "@/stores/app-store";
-import { useNavigate } from "@solidjs/router";
+import { revalidate, useNavigate } from "@solidjs/router";
+import { getIsAppInit } from "./manager.service";
 import { createSignal, Show } from "solid-js";
 import { toast } from "solid-sonner";
 
@@ -18,6 +19,7 @@ export function InitApp() {
         d.daemon = res.daemon;
         d.matugen = res.matugen;
       });
+      revalidate(getIsAppInit.key);
       navigate("/service");
     } catch (error) {
       console.log(error);

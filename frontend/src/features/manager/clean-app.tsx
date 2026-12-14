@@ -1,7 +1,8 @@
 import { Spinner } from "@/components/spinner";
 import { commands } from "@/lib/bindings";
 import { unwrap } from "@/lib/utils";
-import { useNavigate } from "@solidjs/router";
+import { revalidate, useNavigate } from "@solidjs/router";
+import { getIsAppInit } from "./manager.service";
 import { createSignal, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { toast } from "solid-sonner";
@@ -16,6 +17,7 @@ export function CleanApp() {
       setIsPending(true);
       await unwrap(commands.cleanApp());
       toast.success("The app has been cleaned up");
+      revalidate(getIsAppInit.key);
       navigate("/");
     } catch (error) {
       console.log(error);
