@@ -3,11 +3,10 @@ import { NumberInput } from "@/components/number-input";
 import { Select } from "@/components/select";
 import { Spinner } from "@/components/spinner";
 import { TextInput } from "@/components/text-input";
-import { commands, ConfigTomlDto } from "@/lib/bindings";
+import { commands } from "@/lib/bindings";
 import { unwrap as unwrapResult } from "@/lib/utils";
+import { revalidate } from "@solidjs/router";
 import {
-  createEffect,
-  createMemo,
   createSignal,
   createStore,
   Errored,
@@ -39,37 +38,20 @@ export function ConfigForm() {
 
 // Reads the async query under the Errored boundary above
 function ConfigFormContent() {
-  const configToml = createMemo(() => getConfig());
-
-  const [store, setStore] = createStore<ConfigTomlDto>({
-    app: {
-      color_schema: "",
-      contrast: 0,
-      mode: "dark",
-      resize_filter: "",
-      fallback_color: "",
-      prefer: "",
-    },
-    templates: [],
-  });
+  // Derived from the query: the projection copies the config, so local edits
+  // never touch the query cache. Revalidating getConfig recomputes the store
+  // and drops unsaved edits, so only do it after saving.
+  const [store, setStore] = createStore(() => getConfig());
 
   const [isSubmitting, setIsSubmitting] = createSignal(false);
-
-  createEffect(
-    () => configToml(),
-    (config) => {
-      if (config)
-        setStore((d) => {
-          Object.assign(d, config);
-        });
-    },
-  );
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
       await unwrapResult(commands.saveNewConfig(snapshot(store)));
+      // Without it, coming back soon after would show the cached config
+      revalidate(getConfig.key);
       toast.success("The config have been saved");
     } catch (error) {
       console.log(error);
