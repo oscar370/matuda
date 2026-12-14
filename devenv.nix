@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   packages = with pkgs; [
@@ -13,6 +13,9 @@
     libayatana-appindicator
     librsvg
   ];
+
+  # @tauri-apps/cli native binding needs liblzma at runtime
+  env.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.xz ];
 
   languages.rust.enable = true;
 
