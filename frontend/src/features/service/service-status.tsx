@@ -1,10 +1,15 @@
 import { ErrorContent } from "@/components/error-content";
+import { revalidate } from "@solidjs/router";
 import { createMemo, Errored, Loading, onSettled, refresh } from "solid-js";
 import { getServiceStatus } from "./service.service";
 
 export function ServiceStatus() {
   const serviceStatus = createMemo(() => getServiceStatus());
-  const handleRefresh = () => refresh(serviceStatus);
+  const handleRefresh = () => {
+    // query() keeps serving its cached entry while it has live readers
+    revalidate(getServiceStatus.key);
+    refresh(serviceStatus);
+  };
 
   onSettled(() => {
     window.addEventListener("service-updated", handleRefresh);
