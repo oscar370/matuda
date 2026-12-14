@@ -13,7 +13,15 @@ type TemplateModalProps = {
 
 export function TemplateEditModal(props: TemplateModalProps) {
   let modalRef: HTMLDialogElement | undefined;
-  const [draft, setDraft] = createStore<TemplateItemDto>({ ...props.values });
+  // Seed with an empty draft: reading props in the component body is
+  // untracked in Solid 2. The split effect below syncs it from props.
+  const [draft, setDraft] = createStore<TemplateItemDto>({
+    key: "",
+    input_path: "",
+    output_path: null,
+    pre_hook: "",
+    post_hook: "",
+  });
 
   createEffect(
     () => ({ ...props.values }),
