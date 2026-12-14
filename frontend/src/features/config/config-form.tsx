@@ -12,7 +12,6 @@ import {
   createStore,
   Errored,
   For,
-  Loading,
   Show,
   snapshot,
 } from "solid-js";
@@ -27,17 +26,18 @@ import { TemplateDeleteModal } from "./template-delete-modal";
 import { TemplateEditModal } from "./template-edit-modal";
 import { TemplateModal } from "./template-modal";
 
+// No local Loading: a fresh boundary would show its fallback on every
+// navigation. The pending read goes up to AppLayout's Loading, which only shows
+// on a cold start and otherwise keeps the previous page until the data arrives.
 export function ConfigForm() {
   return (
     <Errored fallback={<ErrorContent />}>
-      <Loading fallback={<Spinner />}>
-        <ConfigFormContent />
-      </Loading>
+      <ConfigFormContent />
     </Errored>
   );
 }
 
-// Reads the async query under the Loading/Errored boundaries above
+// Reads the async query under the Errored boundary above
 function ConfigFormContent() {
   const configToml = createMemo(() => getConfig());
 

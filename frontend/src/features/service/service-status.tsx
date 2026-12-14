@@ -1,7 +1,6 @@
 import { ErrorContent } from "@/components/error-content";
-import { Spinner } from "@/components/spinner";
 import { revalidate } from "@solidjs/router";
-import { createMemo, Errored, Loading, onSettled, refresh } from "solid-js";
+import { createMemo, Errored, onSettled, refresh } from "solid-js";
 import { getServiceStatus } from "./service.service";
 
 export function ServiceStatus() {
@@ -17,13 +16,15 @@ export function ServiceStatus() {
     return () => window.removeEventListener("service-updated", handleRefresh);
   });
 
+  // No local Loading: a fresh boundary would show its fallback on every
+  // navigation. The pending read goes up to AppLayout's Loading, which only
+  // shows on a cold start and otherwise keeps the previous page until the data
+  // arrives.
   return (
     <section class="space-y-2">
       <div class="mockup-code w-full" aria-label="service status">
         <Errored fallback={<ErrorContent />}>
-          <Loading fallback={<Spinner />}>
-            <pre class="px-2 whitespace-pre-wrap">{serviceStatus()}</pre>
-          </Loading>
+          <pre class="px-2 whitespace-pre-wrap">{serviceStatus()}</pre>
         </Errored>
       </div>
 

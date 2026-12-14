@@ -36,7 +36,9 @@ export default function AppLayout(props: RouteSectionProps) {
   return (
     <Sidebar>
       <SidebarContent>
-        {/* Keeps the sidebar visible while a lazy page chunk loads */}
+        {/* Keeps the sidebar visible while a lazy page chunk or its data loads.
+            Only shows on a cold start: afterwards navigations keep the previous
+            page until the next one is ready. */}
         <Loading fallback={<Spinner />}>{props.children}</Loading>
       </SidebarContent>
 
