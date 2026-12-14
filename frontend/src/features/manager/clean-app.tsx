@@ -3,7 +3,7 @@ import { commands } from "@/lib/bindings";
 import { unwrap } from "@/lib/utils";
 import { useNavigate } from "@solidjs/router";
 import { createSignal, Show } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Portal } from "@solidjs/web";
 import { toast } from "solid-sonner";
 
 export function CleanApp() {

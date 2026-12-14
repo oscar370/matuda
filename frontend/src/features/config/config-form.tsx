@@ -5,8 +5,7 @@ import { TextInput } from "@/components/text-input";
 import { commands, ConfigTomlDto } from "@/lib/bindings";
 import { unwrap as unwrapResult } from "@/lib/utils";
 import { createAsync } from "@solidjs/router";
-import { createEffect, createSignal, For, Show } from "solid-js";
-import { createStore, unwrap } from "solid-js/store";
+import { createEffect, createSignal, createStore, For, Show, unwrap } from "solid-js";
 import { toast } from "solid-sonner";
 import {
   COLOR_SCHEMAS,

@@ -1,5 +1,5 @@
-import { PanelLeft } from "lucide-solid";
-import { JSX } from "solid-js";
+import { PanelLeft } from "@lucide/solid";
+import type { JSX } from "@solidjs/web";
 
 type PageContainerProps = {
   title: string;

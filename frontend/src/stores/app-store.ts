@@ -1,6 +1,6 @@
 import { AppVersions } from "@/lib/bindings";
 import { makePersisted } from "@solid-primitives/storage";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 type AppState = AppVersions;
 

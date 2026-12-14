@@ -1,5 +1,5 @@
 import { A, RouteSectionProps } from "@solidjs/router";
-import { FileText, Settings, Terminal } from "lucide-solid";
+import { FileText, Settings, Terminal } from "@lucide/solid";
 import { For } from "solid-js";
 import { Sidebar, SidebarContent, SidebarPanel } from "./sidebar";
 

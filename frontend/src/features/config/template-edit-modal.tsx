@@ -1,9 +1,8 @@
 import { TextInput } from "@/components/text-input";
 import { ConfigTomlDto, TemplateItemDto } from "@/lib/bindings";
-import { Pencil } from "lucide-solid";
-import { createEffect } from "solid-js";
-import { createStore, SetStoreFunction } from "solid-js/store";
-import { Portal } from "solid-js/web";
+import { Pencil } from "@lucide/solid";
+import { createEffect, createStore, SetStoreFunction } from "solid-js";
+import { Portal } from "@solidjs/web";
 
 type TemplateModalProps = {
   store: ConfigTomlDto;

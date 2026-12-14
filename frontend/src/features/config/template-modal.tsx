@@ -1,7 +1,7 @@
 import { TextInput } from "@/components/text-input";
 import { ConfigTomlDto, TemplateItemDto } from "@/lib/bindings";
-import { createStore, SetStoreFunction } from "solid-js/store";
-import { Portal } from "solid-js/web";
+import { createStore, SetStoreFunction } from "solid-js";
+import { Portal } from "@solidjs/web";
 
 type TemplateModalProps = {
   store: ConfigTomlDto;

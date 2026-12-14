@@ -1,7 +1,7 @@
 import { ConfigTomlDto } from "@/lib/bindings";
-import { Trash } from "lucide-solid";
-import { SetStoreFunction } from "solid-js/store";
-import { Portal } from "solid-js/web";
+import { Trash } from "@lucide/solid";
+import { SetStoreFunction } from "solid-js";
+import { Portal } from "@solidjs/web";
 
 type TemplateModalProps = {
   store: ConfigTomlDto;

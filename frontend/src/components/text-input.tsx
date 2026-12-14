@@ -1,4 +1,5 @@
-import { ComponentProps, splitProps } from "solid-js";
+import type { ComponentProps } from "@solidjs/web";
+import { splitProps } from "solid-js";
 
 type InputProps = ComponentProps<"input"> & {
   name: string;

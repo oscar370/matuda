@@ -1,4 +1,5 @@
-import { ComponentProps, createMemo, splitProps } from "solid-js";
+import type { ComponentProps } from "@solidjs/web";
+import { createMemo, splitProps } from "solid-js";
 
 type NumberInputProps = ComponentProps<"input"> & {
   name: string;
