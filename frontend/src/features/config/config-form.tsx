@@ -4,8 +4,15 @@ import { Spinner } from "@/components/spinner";
 import { TextInput } from "@/components/text-input";
 import { commands, ConfigTomlDto } from "@/lib/bindings";
 import { unwrap as unwrapResult } from "@/lib/utils";
-import { createAsync } from "@solidjs/router";
-import { createEffect, createSignal, createStore, For, Show, unwrap } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  For,
+  Show,
+  unwrap,
+} from "solid-js";
 import { toast } from "solid-sonner";
 import {
   COLOR_SCHEMAS,
@@ -18,7 +25,7 @@ import { TemplateEditModal } from "./template-edit-modal";
 import { TemplateModal } from "./template-modal";
 
 export function ConfigForm() {
-  const configToml = createAsync(() => getConfig());
+  const configToml = createMemo(() => getConfig());
 
   const [store, setStore] = createStore<ConfigTomlDto>({
     app: {

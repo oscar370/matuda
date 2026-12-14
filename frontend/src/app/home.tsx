@@ -1,10 +1,10 @@
 import { InitApp } from "@/features/manager/init-app";
 import { getIsAppInit } from "@/features/manager/manager.service";
-import { createAsync, useNavigate } from "@solidjs/router";
-import { createEffect } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { createEffect, createMemo } from "solid-js";
 
 export default function Home() {
-  const isAppInit = createAsync(() => getIsAppInit());
+  const isAppInit = createMemo(() => getIsAppInit());
   const navigate = useNavigate();
 
   createEffect(() => {

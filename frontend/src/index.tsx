@@ -1,8 +1,7 @@
 /* @refresh reload */
-import { Router } from "@solidjs/router";
 import { render } from "@solidjs/web";
 import "./index.css";
-import { routes } from "./routes";
+import { Router } from "./routes";
 
 const root = document.getElementById("root");
 
@@ -12,4 +11,4 @@ if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
   );
 }
 
-render(() => <Router>{routes}</Router>, root!);
+render(() => <Router />, root!);

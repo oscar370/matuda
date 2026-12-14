@@ -1,5 +1,6 @@
-import { A, RouteSectionProps } from "@solidjs/router";
+import { RouteSectionProps, useLinkState } from "@solidjs/router";
 import { FileText, Settings, Terminal } from "@lucide/solid";
+import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import { Sidebar, SidebarContent, SidebarPanel } from "./sidebar";
 
@@ -8,6 +9,27 @@ const ITEMS = [
   { to: "/config", title: "Matugen config", icon: FileText },
   { to: "/settings", title: "Settings", icon: Settings },
 ];
+
+function MenuLink(props: {
+  href: string;
+  title: string;
+  children: JSX.Element;
+}) {
+  const link = useLinkState(() => props.href, { end: true });
+
+  return (
+    <a
+      href={props.href}
+      class={[
+        "is-drawer-close:tooltip is-drawer-close:tooltip-right",
+        { "menu-active": link.active() },
+      ]}
+      data-tip={props.title}
+    >
+      {props.children}
+    </a>
+  );
+}
 
 export default function AppLayout(props: RouteSectionProps) {
   return (
@@ -21,16 +43,10 @@ export default function AppLayout(props: RouteSectionProps) {
               const Icon = i.icon;
               return (
                 <li>
-                  <A
-                    href={i.to}
-                    class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
-                    data-tip={i.title}
-                    activeClass="menu-active"
-                    end
-                  >
+                  <MenuLink href={i.to} title={i.title}>
                     <Icon />
                     <span class="is-drawer-close:hidden">{i.title}</span>
-                  </A>
+                  </MenuLink>
                 </li>
               );
             }}

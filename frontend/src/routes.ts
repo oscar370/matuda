@@ -1,4 +1,5 @@
 import type { RouteDefinition } from "@solidjs/router";
+import { browserHistory, createRouter } from "@solidjs/router";
 
 import { lazy } from "solid-js";
 import AppLayout from "./components/app-layout";
@@ -7,7 +8,7 @@ import { preloadConfig } from "./features/config/config.service";
 import { preloadIsAppInit } from "./features/manager/manager.service";
 import { preloadServiceStatus } from "./features/service/service.service";
 
-export const routes: RouteDefinition[] = [
+const routes = [
   {
     component: Providers,
     children: [
@@ -37,4 +38,10 @@ export const routes: RouteDefinition[] = [
       },
     ],
   },
-];
+] satisfies RouteDefinition[];
+
+export const Router = createRouter({
+  routes,
+  history: browserHistory(),
+  scrollRestoration: false,
+});
