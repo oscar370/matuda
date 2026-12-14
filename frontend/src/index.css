@@ -1,4 +1,45 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: rgb(143 74 77);
+  --color-on-primary: rgb(255 255 255);
+  --color-secondary: rgb(118 86 87);
+  --color-on-secondary: rgb(255 255 255);
+  --color-error: rgb(186 26 26);
+  --color-on-error: rgb(255 255 255);
+  --color-background: rgb(255 248 247);
+  --color-on-background: rgb(34 25 25);
+  --color-surface: rgb(255 248 247);
+  --color-on-surface: rgb(34 25 25);
+  --color-outline: rgb(133 115 115);
+  --color-shadow: rgb(0 0 0);
+}
+
+@layer theme {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-primary: rgb(255 179 181);
+      --color-on-primary: rgb(86 29 34);
+      --color-secondary: rgb(230 189 189);
+      --color-on-secondary: rgb(68 41 42);
+      --color-error: rgb(255 180 171);
+      --color-on-error: rgb(105 0 5);
+      --color-background: rgb(26 17 17);
+      --color-on-background: rgb(240 222 222);
+      --color-surface: rgb(26 17 17);
+      --color-on-surface: rgb(240 222 222);
+      --color-outline: rgb(159 140 140);
+      --color-shadow: rgb(0 0 0);
+    }
+  }
+}
+
+/* TODO: enable once DaisyUI is removed (it paints over the DaisyUI page colors).
+body {
+  @apply bg-background text-on-background;
+}
+*/
+
 @plugin "daisyui";
 
 @plugin "daisyui/theme" {
