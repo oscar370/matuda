@@ -14,7 +14,7 @@ function isStorageValue(value: unknown): value is StorageValue<AppVersions> {
   return typeof value === "object" && value !== null && "state" in value;
 }
 
-// The Solid version stored the plain object (`{"daemon":"…","matugen":"…"}`)
+// The previous version stored the plain object (`{"daemon":"…","matugen":"…"}`)
 // under the same key, while `persist` expects `{"state":…,"version":…}`: wrap
 // the old format so existing users keep their versions.
 const storage: PersistStorage<AppVersions> = {

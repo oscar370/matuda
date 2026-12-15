@@ -3,11 +3,11 @@ import { PanelLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSidebar } from "./sidebar";
 
-interface PageContainerProps {
+type PageContainerProps = {
   title: string;
   actions?: ReactNode;
   children: ReactNode;
-}
+};
 
 export function PageContainer(props: PageContainerProps) {
   const sidebar = useSidebar();

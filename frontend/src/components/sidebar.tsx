@@ -17,9 +17,6 @@ const ITEMS = [
 
 const SidebarContext = createContext<UseOverlayStateReturn | null>(null);
 
-/**
- * Open state of the mobile drawer, for the toggle button in `PageContainer`.
- */
 export function useSidebar() {
   const context = use(SidebarContext);
   if (context === null) {
@@ -28,9 +25,9 @@ export function useSidebar() {
   return context;
 }
 
-interface SidebarNavProps {
+type SidebarNavProps = {
   onNavigate?: () => void;
-}
+};
 
 function SidebarNav(props: SidebarNavProps) {
   return (
@@ -59,14 +56,10 @@ function SidebarNav(props: SidebarNavProps) {
   );
 }
 
-interface SidebarProps {
+type SidebarProps = {
   children: ReactNode;
-}
+};
 
-/**
- * Fixed sidebar from `md` up; below that, the same links live in a drawer
- * opened from `PageContainer`.
- */
 export function Sidebar(props: SidebarProps) {
   const drawer = useOverlayState();
 

@@ -22,9 +22,9 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
-interface RootShellProps {
+type RootShellProps = {
   children: ReactNode;
-}
+};
 
 function RootShell(props: RootShellProps) {
   return (

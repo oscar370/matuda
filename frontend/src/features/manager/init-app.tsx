@@ -29,8 +29,6 @@ export function InitApp() {
 
   return (
     <Button variant="primary" isPending={isPending} onPress={handlePress}>
-      {/* HeroUI's Button only disables itself while pending: the spinner
-          replaces the label as in the Solid version. */}
       {({ isPending }) =>
         isPending ? <Spinner color="current" size="sm" /> : "Init app"
       }

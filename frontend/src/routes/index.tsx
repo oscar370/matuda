@@ -11,7 +11,6 @@ import {
 import type { ReactNode } from "react";
 
 export const Route = createFileRoute("/")({
-  // Redirecting before load means an initialized app never shows this page.
   beforeLoad: async () => {
     if (await unwrap(commands.isInitApp())) throw redirect({ to: "/service" });
   },
@@ -20,9 +19,9 @@ export const Route = createFileRoute("/")({
   errorComponent: HomeError,
 });
 
-interface HomeMainProps {
+type HomeMainProps = {
   children: ReactNode;
-}
+};
 
 function HomeMain(props: HomeMainProps) {
   return (

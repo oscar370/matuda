@@ -1,9 +1,9 @@
 import { Button, Surface } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
 
-interface ServiceStatusProps {
+type ServiceStatusProps = {
   status: string;
-}
+};
 
 export function ServiceStatus(props: ServiceStatusProps) {
   const router = useRouter();
