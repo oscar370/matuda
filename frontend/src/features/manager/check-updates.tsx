@@ -1,8 +1,8 @@
-import { Button, Chip, Spinner, Surface } from "@heroui/react";
 import { commands } from "@/lib/bindings";
 import { notifyError } from "@/lib/errors";
 import { unwrap } from "@/lib/utils";
 import { useAppStore } from "@/stores/app-store";
+import { Button, Chip, Spinner, Surface } from "@heroui/react";
 import { useTransition } from "react";
 
 export function CheckUpdates() {
@@ -40,7 +40,7 @@ export function CheckUpdates() {
     <section className="flex flex-col items-start gap-2">
       <h2 className="font-bold">Updates</h2>
 
-      <Surface className="w-full">
+      <Surface className="w-full rounded-lg">
         <ul className="flex flex-col">
           <li className="flex items-center justify-between gap-4 p-4">
             <span>Daemon version</span>

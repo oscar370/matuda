@@ -10,7 +10,7 @@ export function ServiceStatus(props: ServiceStatusProps) {
 
   return (
     <section className="flex flex-col items-start gap-2">
-      <Surface className="w-full" aria-label="service status">
+      <Surface className="w-full rounded-lg" aria-label="service status">
         <pre className="px-2 font-mono whitespace-pre-wrap">{props.status}</pre>
       </Surface>
 

@@ -1,8 +1,8 @@
-import { Button, Fieldset, Spinner, Surface, toast } from "@heroui/react";
 import { useAppForm } from "@/components/form";
 import { commands, type ConfigTomlDto } from "@/lib/bindings";
 import { notifyError } from "@/lib/errors";
 import { unwrap } from "@/lib/utils";
+import { Button, Fieldset, Spinner, Surface, toast } from "@heroui/react";
 import { useSelector } from "@tanstack/react-form";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -130,7 +130,7 @@ export function ConfigForm(props: ConfigFormProps) {
       <Fieldset>
         <Fieldset.Legend>Templates</Fieldset.Legend>
 
-        <Surface className="w-full">
+        <Surface className="w-full rounded-lg">
           <form.Field name="templates" mode="array">
             {(field) => (
               <ul className="flex flex-col">
