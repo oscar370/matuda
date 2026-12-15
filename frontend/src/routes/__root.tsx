@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useEffect, type ReactNode } from "react";
+import { ThemeProvider } from "@/features/theme/theme-provider";
+import { THEME_SCRIPT } from "@/features/theme/theme-script";
 import type { InitStatus } from "@/lib/init-status";
 import { useAppStore } from "@/stores/app-store";
 import "@/index.css";
@@ -33,11 +35,12 @@ type RootShellProps = {
 
 function RootShell(props: RootShellProps) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
-      <body>
+      <body className="bg-background text-foreground">
         <noscript>You need to enable JavaScript to run this app.</noscript>
         {props.children}
         <Scripts />
@@ -54,10 +57,10 @@ function RootComponent() {
   }, []);
 
   return (
-    <>
+    <ThemeProvider>
       <Outlet />
       <Toast.Provider />
       {import.meta.env.DEV && <TanStackRouterDevtools />}
-    </>
+    </ThemeProvider>
   );
 }
