@@ -1,6 +1,89 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
+:root,
+.light,
+.default,
+[data-theme="light"],
+[data-theme="default"] {
+  /* Theme Colors (Light Mode) */
+  --accent: oklch(83.74% 0.0879 19.08);
+  --accent-foreground: oklch(15% 0.0176 19.08);
+  --background: oklch(97.02% 0.0015 19.08);
+  --border: oklch(90% 0.0015 19.08);
+  --danger: oklch(65.32% 0.2335 357.57);
+  --danger-foreground: oklch(99.11% 0 0);
+  --default: oklch(94% 0.0015 19.08);
+  --default-foreground: oklch(21.03% 0.0059 19.08);
+  --field-background: oklch(100% 0.0008 19.08);
+  --field-border: transparent;
+  --field-foreground: oklch(21.03% 0.0015 19.08);
+  --field-placeholder: oklch(55.17% 0.003 19.08);
+  --focus: oklch(83.74% 0.0879 19.08);
+  --foreground: oklch(21.03% 0.0015 19.08);
+  --muted: oklch(55.17% 0.003 19.08);
+  --overlay: oklch(100% 0.0004 19.08);
+  --overlay-foreground: oklch(21.03% 0.0015 19.08);
+  --scrollbar: oklch(87.1% 0.0015 19.08);
+  --segment: oklch(100% 0.0015 19.08);
+  --segment-foreground: oklch(21.03% 0.0015 19.08);
+  --separator: oklch(92% 0.0015 19.08);
+  --success: oklch(73.29% 0.1941 122.64);
+  --success-foreground: oklch(21.03% 0.0059 122.64);
+  --surface: oklch(100% 0.0008 19.08);
+  --surface-foreground: oklch(21.03% 0.0015 19.08);
+  --surface-secondary: oklch(95.24% 0.0012 19.08);
+  --surface-secondary-foreground: oklch(21.03% 0.0015 19.08);
+  --surface-tertiary: oklch(93.73% 0.0012 19.08);
+  --surface-tertiary-foreground: oklch(21.03% 0.0015 19.08);
+  --warning: oklch(78.19% 0.159 44.16);
+  --warning-foreground: oklch(21.03% 0.0059 44.16);
+
+  /* Border Radius */
+  --radius: 0.5rem;
+  --field-radius: 0.75rem;
+
+  /* Font Family */
+  --font-sans: var(--font-inter);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Theme Colors (Dark Mode) */
+  --accent: oklch(83.74% 0.0879 19.08);
+  --accent-foreground: oklch(15% 0.0176 19.08);
+  --background: oklch(12% 0.0015 19.08);
+  --border: oklch(28% 0.0015 19.08);
+  --danger: oklch(59.4% 0.1973 356.46);
+  --danger-foreground: oklch(99.11% 0 0);
+  --default: oklch(27.4% 0.0015 19.08);
+  --default-foreground: oklch(99.11% 0 0);
+  --field-background: oklch(21.03% 0.003 19.08);
+  --field-border: transparent;
+  --field-foreground: oklch(99.11% 0.0015 19.08);
+  --field-placeholder: oklch(70.5% 0.003 19.08);
+  --focus: oklch(83.74% 0.0879 19.08);
+  --foreground: oklch(99.11% 0.0015 19.08);
+  --muted: oklch(70.5% 0.003 19.08);
+  --overlay: oklch(21.03% 0.003 19.08);
+  --overlay-foreground: oklch(99.11% 0.0015 19.08);
+  --scrollbar: oklch(70.5% 0.0015 19.08);
+  --segment: oklch(39.64% 0.0015 19.08);
+  --segment-foreground: oklch(99.11% 0.0015 19.08);
+  --separator: oklch(25% 0.0015 19.08);
+  --success: oklch(73.29% 0.1941 122.64);
+  --success-foreground: oklch(21.03% 0.0059 122.64);
+  --surface: oklch(21.03% 0.003 19.08);
+  --surface-foreground: oklch(99.11% 0.0015 19.08);
+  --surface-secondary: oklch(25.7% 0.0023 19.08);
+  --surface-secondary-foreground: oklch(99.11% 0.0015 19.08);
+  --surface-tertiary: oklch(27.21% 0.0023 19.08);
+  --surface-tertiary-foreground: oklch(99.11% 0.0015 19.08);
+  --warning: oklch(82.03% 0.1392 48.17);
+  --warning-foreground: oklch(21.03% 0.0059 48.17);
+}
+
 @keyframes slideIn {
   from {
     opacity: 0;
@@ -14,4 +97,17 @@
 
 .animate-slide-in {
   animation: slideIn 0.25s ease-out forwards;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+pre,
+code {
+  user-select: text;
+  -webkit-user-select: text;
 }
