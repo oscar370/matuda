@@ -38,7 +38,7 @@ jobs:
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: install tauri-cli appimage fix
-        run: cargo install tauri-cli --git https://github.com/tauri-apps/tauri --branch feat/truly-portable-appimage
+        run: cargo install tauri-cli --locked --git https://github.com/tauri-apps/tauri --branch feat/truly-portable-appimage
 
       - name: install dependencies
         run: |
