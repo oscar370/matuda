@@ -1,3 +1,6 @@
+import { PageContainer } from "@/components/page-container";
+import { AppActions } from "@/features/manager/app-actions";
+import { CheckUpdates } from "@/features/manager/check-updates";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app/settings")({
@@ -5,5 +8,10 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 function SettingsPage() {
-  return <h1>Settings</h1>;
+  return (
+    <PageContainer title="Settings">
+      <CheckUpdates />
+      <AppActions />
+    </PageContainer>
+  );
 }
