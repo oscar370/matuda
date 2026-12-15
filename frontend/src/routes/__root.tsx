@@ -6,7 +6,8 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useAppStore } from "@/stores/app-store";
 import "@/index.css";
 
 export const Route = createRootRoute({
@@ -41,6 +42,12 @@ function RootShell(props: RootShellProps) {
 }
 
 function RootComponent() {
+  // The store skips hydration on creation (see app-store.ts): load the
+  // persisted versions once the app runs in the browser.
+  useEffect(() => {
+    void useAppStore.persist.rehydrate();
+  }, []);
+
   return (
     <>
       <Outlet />
