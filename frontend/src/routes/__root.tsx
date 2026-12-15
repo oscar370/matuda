@@ -1,0 +1,51 @@
+import { Toast } from "@heroui/react";
+import {
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+} from "@tanstack/react-router";
+import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import type { ReactNode } from "react";
+import "@/index.css";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Matuda" },
+    ],
+  }),
+  shellComponent: RootShell,
+  component: RootComponent,
+});
+
+interface RootShellProps {
+  children: ReactNode;
+}
+
+function RootShell(props: RootShellProps) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <noscript>You need to enable JavaScript to run this app.</noscript>
+        {props.children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  return (
+    <>
+      <Outlet />
+      <Toast.Provider />
+      {import.meta.env.DEV && <TanStackRouterDevtools />}
+    </>
+  );
+}

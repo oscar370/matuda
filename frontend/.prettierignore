@@ -3,3 +3,4 @@ node_modules
 src-tauri/gen
 pnpm-lock.yaml
 src/lib/bindings.ts
+src/routeTree.gen.ts

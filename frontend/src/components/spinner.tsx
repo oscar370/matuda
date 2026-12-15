@@ -1,3 +1,5 @@
+import { Spinner as HeroSpinner } from "@heroui/react";
+
 export function Spinner() {
-  return <span class="loading loading-spinner" />;
+  return <HeroSpinner />;
 }

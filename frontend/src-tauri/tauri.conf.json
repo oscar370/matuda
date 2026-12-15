@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "identifier": "io.github.oscar370.Matuda",
   "build": {
-    "frontendDist": "../dist",
+    "frontendDist": "../dist/client",
     "devUrl": "http://localhost:3000",
     "beforeDevCommand": "pnpm dev",
     "beforeBuildCommand": "pnpm build"

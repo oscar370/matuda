@@ -1,8 +1,7 @@
 {
   "compilerOptions": {
     // General
-    "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
+    "jsx": "react-jsx",
     "target": "ESNext",
 
     // Modules
@@ -15,6 +14,8 @@
 
     // Type Checking & Safety
     "strict": true,
+    // Third-party .d.ts reached through vite.config.ts reference optional peers
+    "skipLibCheck": true,
     "types": ["vite/client"],
 
     "paths": {

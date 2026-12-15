@@ -16,15 +16,17 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/react-router-devtools": "^1.167.5",
     "@tauri-apps/cli": "^2.13.0",
     "@types/eslint-plugin-jsx-a11y": "^6.10.1",
     "@types/node": "^25.9.13",
-    "daisyui": "^5.8.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-solid": "^0.20.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "postcss": "^8.5.35",
     "prettier": "^3.10.2",
@@ -34,14 +36,16 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
-    "@kobalte/core": "^2.1.0",
-    "@lucide/solid": "^1.91.0",
-    "@solid-primitives/storage": "^5.0.2",
-    "@solidjs/router": "^2.0.1",
-    "@solidjs/web": "^2.0.5",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
     "@tauri-apps/api": "^2.13.0",
-    "solid-js": "^2.0.5",
-    "solid-sonner": "^1.0.0"
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
   },
   "prettier": {
     "plugins": [
