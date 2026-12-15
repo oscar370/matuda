@@ -15,6 +15,7 @@ export function CleanApp() {
       try {
         await unwrap(commands.cleanApp());
         toast.success("The app has been cleaned up");
+        router.options.context.initStatus.clear();
         await router.invalidate();
         await navigate({ to: "/" });
       } catch (error) {

@@ -1,16 +1,21 @@
 import { Toast } from "@heroui/react";
 import {
-  createRootRoute,
+  createRootRouteWithContext,
   HeadContent,
   Outlet,
   Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useEffect, type ReactNode } from "react";
+import type { InitStatus } from "@/lib/init-status";
 import { useAppStore } from "@/stores/app-store";
 import "@/index.css";
 
-export const Route = createRootRoute({
+type RouterContext = {
+  initStatus: InitStatus;
+};
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },

@@ -1,8 +1,6 @@
 import { ErrorContent } from "@/components/error-content";
 import { Spinner } from "@/components/spinner";
 import { InitApp } from "@/features/manager/init-app";
-import { commands } from "@/lib/bindings";
-import { unwrap } from "@/lib/utils";
 import {
   createFileRoute,
   redirect,
@@ -11,8 +9,8 @@ import {
 import type { ReactNode } from "react";
 
 export const Route = createFileRoute("/")({
-  beforeLoad: async () => {
-    if (await unwrap(commands.isInitApp())) throw redirect({ to: "/service" });
+  beforeLoad: async ({ context }) => {
+    if (await context.initStatus.isInit()) throw redirect({ to: "/service" });
   },
   component: HomePage,
   pendingComponent: HomePending,

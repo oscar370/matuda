@@ -17,6 +17,7 @@ export function InitApp() {
       try {
         const versions = await unwrap(commands.initApp());
         setVersions(versions);
+        router.options.context.initStatus.clear();
         await router.invalidate();
         await navigate({ to: "/service" });
       } catch (error) {
