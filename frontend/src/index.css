@@ -1,5 +1,12 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
 
 :root,
 .light,
@@ -42,9 +49,6 @@
   /* Border Radius */
   --radius: 0.5rem;
   --field-radius: 0.75rem;
-
-  /* Font Family */
-  --font-sans: var(--font-inter);
 }
 
 .dark,
