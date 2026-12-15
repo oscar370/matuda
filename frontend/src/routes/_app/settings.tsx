@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_app/settings")({
 
 function SettingsPage() {
   return (
-    <PageContainer title="Settings">
+    <PageContainer>
       <ThemeSwitcher />
       <CheckUpdates />
       <AppActions />

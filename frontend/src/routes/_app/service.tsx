@@ -14,7 +14,7 @@ function ServicePage() {
   const status = Route.useLoaderData();
 
   return (
-    <PageContainer title="Service">
+    <PageContainer>
       <div className="mx-auto">
         <ServiceActions />
       </div>

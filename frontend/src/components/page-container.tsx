@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { useSidebar } from "./sidebar";
 
 type PageContainerProps = {
-  title: string;
   actions?: ReactNode;
   children: ReactNode;
 };
@@ -14,7 +13,7 @@ export function PageContainer(props: PageContainerProps) {
 
   return (
     <div className="w-full">
-      <header className="grid h-13 w-full grid-cols-3 items-center justify-center px-1">
+      <header className="flex h-13 w-full items-center justify-between px-1">
         <div className="flex">
           <Button
             isIconOnly
@@ -27,8 +26,6 @@ export function PageContainer(props: PageContainerProps) {
             <PanelLeft />
           </Button>
         </div>
-
-        <h1 className="col-end-3 text-center font-bold">{props.title}</h1>
 
         {props.actions}
       </header>

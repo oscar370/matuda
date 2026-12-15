@@ -15,7 +15,7 @@ function ConfigPage() {
   const config = Route.useLoaderData();
 
   return (
-    <PageContainer title="Config">
+    <PageContainer>
       <ConfigForm key={JSON.stringify(config)} config={config} />
     </PageContainer>
   );
