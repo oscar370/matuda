@@ -1,0 +1,36 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  daemon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y libglib2.0-dev pkg-config jq
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Fetch approved Matugen
+        run: scripts/fetch-matugen.sh
+
+      - name: Clippy
+        run: cargo clippy -p daemon -p shared --all-targets -- -D warnings
+
+      - name: Test
+        run: MATUGEN_BIN="$PWD/dist/matugen" cargo test -p daemon -p shared
