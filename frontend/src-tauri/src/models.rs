@@ -81,6 +81,12 @@ pub struct GitHubAsset {
     pub browser_download_url: String,
 }
 
+#[derive(Deserialize)]
+pub struct MatugenManifest {
+    pub version: String,
+    pub url: String,
+}
+
 #[derive(Serialize, Type)]
 pub struct AppVersions {
     pub daemon: String,

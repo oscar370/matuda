@@ -1,6 +1,8 @@
 use crate::{
     errors::AppManagerError,
-    models::{AllUpdates, AppVersions, ConfigTomlDto, GitHubRelease, UpdateMetadata},
+    models::{
+        AllUpdates, AppVersions, ConfigTomlDto, GitHubRelease, MatugenManifest, UpdateMetadata,
+    },
 };
 use flate2::read::GzDecoder;
 use ini::Ini;
@@ -11,6 +13,9 @@ use std::{
     path::{Path, PathBuf},
 };
 use tar::Archive;
+
+const MATUGEN_MANIFEST_URL: &str =
+    "https://raw.githubusercontent.com/oscar370/matuda/main/matugen.json";
 
 pub struct AppManager {
     config_dir: PathBuf,
@@ -95,14 +100,14 @@ impl AppManager {
                 self.install_daemon(&daemon_url).await?;
             }
 
-            let (matugen_version, matugen_url) = self.check_matugen_update().await?;
+            let matugen = self.check_matugen_update().await?;
             if !self.matugen_path.exists() {
-                self.install_matugen(&matugen_url).await?;
+                self.install_matugen(&matugen.url).await?;
             }
 
             Ok(AppVersions {
                 daemon: daemon_version,
-                matugen: matugen_version,
+                matugen: matugen.version,
             })
         }
     }
@@ -193,26 +198,17 @@ impl AppManager {
         Ok((release.tag_name, asset.browser_download_url))
     }
 
-    pub async fn check_matugen_update(&self) -> Result<(String, String), AppManagerError> {
-        let api_url = "https://api.github.com/repos/InioX/matugen/releases/latest";
-        let response = self.client.get(api_url).send().await?;
+    pub async fn check_matugen_update(&self) -> Result<MatugenManifest, AppManagerError> {
+        let response = self.client.get(MATUGEN_MANIFEST_URL).send().await?;
 
         if !response.status().is_success() {
             return Err(AppManagerError::Network(format!(
-                "GitHub API error: HTTP {}",
+                "Matugen manifest error: HTTP {}",
                 response.status()
             )));
         }
 
-        let release: GitHubRelease = response.json().await?;
-        let suffix = "-x86_64.tar.gz";
-        let asset = release
-            .assets
-            .into_iter()
-            .find(|a| a.name.starts_with("matugen-") && a.name.ends_with(suffix))
-            .ok_or_else(|| AppManagerError::ResourceNotFound("Asset not found".to_string()))?;
-
-        Ok((release.tag_name, asset.browser_download_url))
+        Ok(response.json().await?)
     }
 
     pub async fn check_all_updates(&self) -> Result<AllUpdates, AppManagerError> {
@@ -220,7 +216,7 @@ impl AppManager {
             tokio::join!(self.check_daemon_update(), self.check_matugen_update());
 
         let (daemon_version, daemon_url) = daemon_res?;
-        let (matugen_version, matugen_url) = matugen_res?;
+        let matugen = matugen_res?;
 
         Ok(AllUpdates {
             daemon: UpdateMetadata {
@@ -228,8 +224,8 @@ impl AppManager {
                 url: daemon_url,
             },
             matugen: UpdateMetadata {
-                version: matugen_version,
-                url: matugen_url,
+                version: matugen.version,
+                url: matugen.url,
             },
         })
     }
