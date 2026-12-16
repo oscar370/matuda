@@ -85,6 +85,7 @@ pub struct GitHubAsset {
 pub struct MatugenManifest {
     pub version: String,
     pub url: String,
+    pub sha256: String,
 }
 
 #[derive(Serialize, Type)]
@@ -97,6 +98,7 @@ pub struct AppVersions {
 pub struct UpdateMetadata {
     pub version: String,
     pub url: String,
+    pub sha256: Option<String>,
 }
 
 #[derive(Serialize, Type)]

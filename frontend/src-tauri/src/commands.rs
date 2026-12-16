@@ -126,6 +126,7 @@ pub async fn install_daemon(
 pub async fn install_matugen(
     app_manager: State<'_, AppManager>,
     url: String,
+    sha256: String,
 ) -> Result<(), AppManagerError> {
-    app_manager.install_matugen(&url).await
+    app_manager.install_matugen(&url, &sha256).await
 }

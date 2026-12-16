@@ -15,7 +15,7 @@ export const commands = {
 	getConfig: () => typedError<ConfigTomlDto, AppManagerError>(__TAURI_INVOKE("get_config")),
 	checkUpdates: () => typedError<AllUpdates, AppManagerError>(__TAURI_INVOKE("check_updates")),
 	installDaemon: (url: string) => typedError<null, AppManagerError>(__TAURI_INVOKE("install_daemon", { url })),
-	installMatugen: (url: string) => typedError<null, AppManagerError>(__TAURI_INVOKE("install_matugen", { url })),
+	installMatugen: (url: string, sha256: string) => typedError<null, AppManagerError>(__TAURI_INVOKE("install_matugen", { url, sha256 })),
 };
 
 /* Constants */
@@ -42,7 +42,7 @@ export type AppConfig = {
 	prefer: string,
 };
 
-export type AppManagerError = { type: "Io"; message: string } | { type: "CommandFailed"; message: string } | { type: "ResourceNotFound"; message: string } | { type: "Serialization"; message: string } | { type: "Deserialization"; message: string } | { type: "Env"; message: string } | { type: "Network"; message: string } | { type: "DuplicateTemplateKey"; message: string };
+export type AppManagerError = { type: "Io"; message: string } | { type: "CommandFailed"; message: string } | { type: "ResourceNotFound"; message: string } | { type: "Serialization"; message: string } | { type: "Deserialization"; message: string } | { type: "Env"; message: string } | { type: "Network"; message: string } | { type: "DuplicateTemplateKey"; message: string } | { type: "ChecksumMismatch"; message: string };
 
 export type AppVersions = {
 	daemon: string,
@@ -65,6 +65,7 @@ export type TemplateItemDto = {
 export type UpdateMetadata = {
 	version: string,
 	url: string,
+	sha256: string | null,
 };
 
 /* Tauri Specta runtime */

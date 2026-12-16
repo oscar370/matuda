@@ -12,6 +12,7 @@ use std::{
     io::Cursor,
     path::{Path, PathBuf},
 };
+use sha2::{Digest, Sha256};
 use tar::Archive;
 
 const MATUGEN_MANIFEST_URL: &str =
@@ -102,7 +103,7 @@ impl AppManager {
 
             let matugen = self.check_matugen_update().await?;
             if !self.matugen_path.exists() {
-                self.install_matugen(&matugen.url).await?;
+                self.install_matugen(&matugen.url, &matugen.sha256).await?;
             }
 
             Ok(AppVersions {
@@ -222,10 +223,12 @@ impl AppManager {
             daemon: UpdateMetadata {
                 version: daemon_version,
                 url: daemon_url,
+                sha256: None,
             },
             matugen: UpdateMetadata {
                 version: matugen.version,
                 url: matugen.url,
+                sha256: Some(matugen.sha256),
             },
         })
     }
@@ -259,7 +262,11 @@ impl AppManager {
         Ok(())
     }
 
-    pub async fn install_matugen(&self, download_url: &str) -> Result<(), AppManagerError> {
+    pub async fn install_matugen(
+        &self,
+        download_url: &str,
+        sha256: &str,
+    ) -> Result<(), AppManagerError> {
         let response = self.client.get(download_url).send().await?;
 
         if !response.status().is_success() {
@@ -270,34 +277,39 @@ impl AppManager {
         }
 
         let tar_gz_bytes = response.bytes().await?;
-        let cursor = Cursor::new(tar_gz_bytes);
-        let mut archive = Archive::new(GzDecoder::new(cursor));
+        verify_sha256(&tar_gz_bytes, sha256)?;
 
-        let mut found = false;
+        let tmp_path = self.config_dir.join("matugen.tmp");
+        let result = Self::extract_matugen(&tar_gz_bytes, &tmp_path)
+            .and_then(|_| Self::set_executable(&tmp_path))
+            .and_then(|_| Ok(fs::rename(&tmp_path, &self.matugen_path)?));
+
+        if result.is_err() {
+            let _ = fs::remove_file(&tmp_path);
+        }
+        result
+    }
+
+    fn extract_matugen(tar_gz_bytes: &[u8], dest: &Path) -> Result<(), AppManagerError> {
+        let mut archive = Archive::new(GzDecoder::new(Cursor::new(tar_gz_bytes)));
+
         for entry in archive.entries()? {
             let mut file = entry?;
-            let path = file.path()?;
-            if path
+            let is_matugen = file
+                .path()?
                 .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or_default()
-                == "matugen"
-            {
-                let mut dest_file = fs::File::create(&self.matugen_path)?;
+                .is_some_and(|name| name == "matugen");
+
+            if is_matugen {
+                let mut dest_file = fs::File::create(dest)?;
                 std::io::copy(&mut file, &mut dest_file)?;
-                found = true;
-                break;
+                return Ok(());
             }
         }
 
-        if !found {
-            return Err(AppManagerError::ResourceNotFound(
-                "Binary 'matugen' not found in archive".to_string(),
-            ));
-        }
-
-        Self::set_executable(&self.matugen_path)?;
-        Ok(())
+        Err(AppManagerError::ResourceNotFound(
+            "Binary 'matugen' not found in archive".to_string(),
+        ))
     }
 
     pub fn clean_service(&self) -> Result<(), AppManagerError> {
@@ -330,5 +342,96 @@ impl AppManager {
             ));
         }
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
+    }
+}
+
+fn verify_sha256(bytes: &[u8], expected: &str) -> Result<(), AppManagerError> {
+    let actual: String = Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+
+    if !actual.eq_ignore_ascii_case(expected) {
+        return Err(AppManagerError::ChecksumMismatch(format!(
+            "expected {expected}, got {actual}"
+        )));
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HELLO_SHA256: &str = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+
+    #[test]
+    fn accepts_matching_checksum() {
+        assert!(verify_sha256(b"hello", HELLO_SHA256).is_ok());
+    }
+
+    #[test]
+    fn accepts_uppercase_checksum() {
+        assert!(verify_sha256(b"hello", &HELLO_SHA256.to_uppercase()).is_ok());
+    }
+
+    #[test]
+    fn rejects_mismatching_checksum() {
+        assert!(matches!(
+            verify_sha256(b"hello!", HELLO_SHA256),
+            Err(AppManagerError::ChecksumMismatch(_))
+        ));
+    }
+
+    fn tar_gz(files: &[(&str, &[u8])]) -> Vec<u8> {
+        let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(
+            Vec::new(),
+            flate2::Compression::default(),
+        ));
+        for (name, content) in files {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(content.len() as u64);
+            header.set_mode(0o644);
+            header.set_cksum();
+            builder.append_data(&mut header, name, *content).unwrap();
+        }
+        builder.into_inner().unwrap().finish().unwrap()
+    }
+
+    fn temp_dest(name: &str) -> PathBuf {
+        env::temp_dir().join(format!("matuda-test-{}-{name}", std::process::id()))
+    }
+
+    #[test]
+    fn extracts_matugen_from_archive() {
+        let dest = temp_dest("extract");
+        let archive = tar_gz(&[("README.md", b"docs"), ("matugen", b"binary")]);
+
+        AppManager::extract_matugen(&archive, &dest).unwrap();
+
+        assert_eq!(fs::read(&dest).unwrap(), b"binary");
+        fs::remove_file(dest).unwrap();
+    }
+
+    #[test]
+    fn rejects_archive_without_matugen() {
+        let dest = temp_dest("missing");
+        let archive = tar_gz(&[("README.md", b"docs")]);
+
+        assert!(matches!(
+            AppManager::extract_matugen(&archive, &dest),
+            Err(AppManagerError::ResourceNotFound(_))
+        ));
+        assert!(!dest.exists());
+    }
+
+    #[test]
+    fn approved_manifest_matches_the_app_model() {
+        let manifest: MatugenManifest =
+            serde_json::from_str(include_str!("../../../matugen.json")).unwrap();
+
+        assert!(manifest.url.starts_with("https://"));
+        assert_eq!(manifest.sha256.len(), 64);
     }
 }

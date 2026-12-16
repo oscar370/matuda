@@ -1,5 +1,5 @@
 import { commands } from "@/lib/bindings";
-import { notifyError } from "@/lib/errors";
+import { AppError, notifyError } from "@/lib/errors";
 import { unwrap } from "@/lib/utils";
 import { useAppStore } from "@/stores/app-store";
 import { Button, Chip, Spinner, Surface } from "@heroui/react";
@@ -25,7 +25,13 @@ export function CheckUpdates() {
         }
 
         if (res.matugen.version !== matugen) {
-          await unwrap(commands.installMatugen(res.matugen.url));
+          if (!res.matugen.sha256) {
+            throw new AppError("Missing Matugen checksum");
+          }
+
+          await unwrap(
+            commands.installMatugen(res.matugen.url, res.matugen.sha256),
+          );
           setVersions({ matugen: res.matugen.version });
         }
       } catch (error) {

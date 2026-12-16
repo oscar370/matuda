@@ -28,6 +28,9 @@ pub enum AppManagerError {
 
     #[error("Duplicate template key found: {0}")]
     DuplicateTemplateKey(String),
+
+    #[error("Checksum mismatch: {0}")]
+    ChecksumMismatch(String),
 }
 
 impl From<std::io::Error> for AppManagerError {
