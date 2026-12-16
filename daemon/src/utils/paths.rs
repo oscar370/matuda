@@ -1,6 +1,13 @@
+use gio::prelude::FileExt;
 use std::path::{Path, PathBuf};
 
 pub fn get_clean_uri(uri: String) -> PathBuf {
+    if uri.starts_with("file://")
+        && let Some(path) = gio::File::for_uri(&uri).path()
+    {
+        return path;
+    }
+
     PathBuf::from(uri.strip_prefix("file://").unwrap_or(&uri))
 }
 
@@ -30,7 +37,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "percent-encoded uris are not decoded yet"]
     fn decodes_percent_encoding() {
         assert_eq!(
             get_clean_uri("file:///a/my%20wall.png".into()),
