@@ -26,15 +26,13 @@ pub fn process_new_wallpaper(
 
     println!("[INFO] Image temporarily copied to {}", temp_path.display());
 
-    if !white_list_formats.contains(&ext.as_str()) {
+    let result = if white_list_formats.contains(&ext.as_str()) {
+        matugen::generate_colors(&temp_path, args, config)
+    } else {
         println!("[INFO] Incompatible format detected, generating with fallback");
-        matugen::generate_with_fallback(args, config)?;
-        let _ = fs::remove_file(temp_path);
-        return Ok(());
-    }
+        matugen::generate_with_fallback(args, config)
+    };
 
-    matugen::generate_colors(&temp_path, args, config)?;
     let _ = fs::remove_file(temp_path);
-
-    Ok(())
+    result
 }

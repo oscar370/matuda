@@ -103,7 +103,6 @@ fn matugen_failure_is_reported() {
 }
 
 #[test]
-#[ignore = "the temp wallpaper is left behind when matugen fails"]
 fn matugen_failure_removes_the_temp_wallpaper() {
     for file in ["wall.png", "wall.webp"] {
         let env = Env::failing();
