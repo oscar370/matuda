@@ -12,6 +12,7 @@
     openssl
     libayatana-appindicator
     librsvg
+    jq
   ];
 
   # @tauri-apps/cli native binding needs liblzma at runtime
