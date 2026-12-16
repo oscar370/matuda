@@ -89,3 +89,19 @@ pub const PREFER_VALUES: &[&str] = &[
 ];
 
 pub const MODES: &[&str] = &["dark", "light"];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matugen_toml_round_trips_and_disables_version_check() {
+        let content = to_matugen_toml(&ConfigToml::default()).unwrap();
+        let table: toml::Table = toml::from_str(&content).unwrap();
+
+        assert!(table.contains_key("app"));
+        assert!(table.contains_key("templates"));
+        assert_eq!(table["config"]["version_check"].as_bool(), Some(false));
+        assert!(toml::from_str::<ConfigToml>(&content).is_ok());
+    }
+}

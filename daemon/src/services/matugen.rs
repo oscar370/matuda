@@ -68,3 +68,70 @@ pub fn generate_colors(
 pub fn generate_with_fallback(args: &Args, config: &ConfigToml) -> Result<(), Box<dyn Error>> {
     run(&args.matugen_path, &fallback_args(args, config))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args() -> Args {
+        Args {
+            config_path: "/cfg/config.toml".into(),
+            matugen_path: "matugen".into(),
+        }
+    }
+
+    fn strings(argv: Vec<OsString>) -> Vec<String> {
+        argv.into_iter().map(|a| a.into_string().unwrap()).collect()
+    }
+
+    #[test]
+    fn builds_image_args() {
+        let argv = image_args(Path::new("/tmp/wall.png"), &args(), &ConfigToml::default());
+
+        assert_eq!(
+            strings(argv),
+            [
+                "image",
+                "/tmp/wall.png",
+                "-t",
+                "scheme-tonal-spot",
+                "--contrast",
+                "0",
+                "-m",
+                "dark",
+                "-r",
+                "nearest",
+                "-c",
+                "/cfg/config.toml",
+                "--fallback-color",
+                "1e1e2e",
+                "--prefer",
+                "closest-to-fallback",
+            ]
+        );
+    }
+
+    #[test]
+    fn builds_fallback_args() {
+        let argv = fallback_args(&args(), &ConfigToml::default());
+
+        assert_eq!(
+            strings(argv),
+            [
+                "color",
+                "hex",
+                "1e1e2e",
+                "-t",
+                "scheme-tonal-spot",
+                "--contrast",
+                "0",
+                "-m",
+                "dark",
+                "-r",
+                "nearest",
+                "-c",
+                "/cfg/config.toml",
+            ]
+        );
+    }
+}

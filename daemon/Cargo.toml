@@ -9,3 +9,6 @@ gio = "0.22.11"
 infer = "0.22.0"
 toml = "1.2.3"
 shared = { path = "../shared" }
+
+[dev-dependencies]
+tempfile = "3"
