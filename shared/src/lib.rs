@@ -64,3 +64,28 @@ pub fn to_matugen_toml(config: &ConfigToml) -> Result<String, toml::ser::Error> 
     content.push_str("\n[config]\nversion_check = false\n");
     Ok(content)
 }
+
+pub const COLOR_SCHEMAS: &[&str] = &[
+    "scheme-content",
+    "scheme-expressive",
+    "scheme-fidelity",
+    "scheme-fruit-salad",
+    "scheme-monochrome",
+    "scheme-neutral",
+    "scheme-rainbow",
+    "scheme-tonal-spot",
+    "scheme-vibrant",
+];
+
+pub const RESIZE_FILTERS: &[&str] = &["nearest", "triangle", "catmull-rom", "gaussian", "lanczos3"];
+
+pub const PREFER_VALUES: &[&str] = &[
+    "darkness",
+    "lightness",
+    "saturation",
+    "less-saturation",
+    "value",
+    "closest-to-fallback",
+];
+
+pub const MODES: &[&str] = &["dark", "light"];

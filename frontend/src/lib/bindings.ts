@@ -18,6 +18,15 @@ export const commands = {
 	installMatugen: (url: string) => typedError<null, AppManagerError>(__TAURI_INVOKE("install_matugen", { url })),
 };
 
+/* Constants */
+export const COLOR_SCHEMAS = ["scheme-content","scheme-expressive","scheme-fidelity","scheme-fruit-salad","scheme-monochrome","scheme-neutral","scheme-rainbow","scheme-tonal-spot","scheme-vibrant"] as const;
+
+export const MODES = ["dark","light"] as const;
+
+export const PREFER_VALUES = ["darkness","lightness","saturation","less-saturation","value","closest-to-fallback"] as const;
+
+export const RESIZE_FILTERS = ["nearest","triangle","catmull-rom","gaussian","lanczos3"] as const;
+
 /* Types */
 export type AllUpdates = {
 	daemon: UpdateMetadata,

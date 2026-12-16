@@ -12,20 +12,25 @@ use tauri_specta::Builder;
 const BINDINGS_PATH: &str = "../src/lib/bindings.ts";
 
 fn specta_builder() -> Builder<tauri::Wry> {
-    Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
-        commands::get_service_status,
-        commands::is_init_app,
-        commands::init_app,
-        commands::start_service,
-        commands::stop_service,
-        commands::restart_service,
-        commands::clean_app,
-        commands::save_new_config,
-        commands::get_config,
-        commands::check_updates,
-        commands::install_daemon,
-        commands::install_matugen
-    ])
+    Builder::<tauri::Wry>::new()
+        .commands(tauri_specta::collect_commands![
+            commands::get_service_status,
+            commands::is_init_app,
+            commands::init_app,
+            commands::start_service,
+            commands::stop_service,
+            commands::restart_service,
+            commands::clean_app,
+            commands::save_new_config,
+            commands::get_config,
+            commands::check_updates,
+            commands::install_daemon,
+            commands::install_matugen
+        ])
+        .constant("COLOR_SCHEMAS", shared::COLOR_SCHEMAS)
+        .constant("RESIZE_FILTERS", shared::RESIZE_FILTERS)
+        .constant("PREFER_VALUES", shared::PREFER_VALUES)
+        .constant("MODES", shared::MODES)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
