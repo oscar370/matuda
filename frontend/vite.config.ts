@@ -36,6 +36,12 @@ export default defineConfig({
       ignored: ["**/src-tauri/**"],
     },
   },
+  // TanStack Start's prerender fetches from the preview server's resolved URL;
+  // binding to "localhost" can listen on ::1 while the URL says 127.0.0.1
+  // (seen in the Arch CI container), so pin it to IPv4.
+  preview: {
+    host: "127.0.0.1",
+  },
   envPrefix: ["VITE_", "TAURI_ENV_*"],
   build: {
     target: "esnext",
