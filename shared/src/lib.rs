@@ -58,3 +58,9 @@ impl Default for ConfigToml {
         }
     }
 }
+
+pub fn to_matugen_toml(config: &ConfigToml) -> Result<String, toml::ser::Error> {
+    let mut content = toml::to_string(config)?;
+    content.push_str("\n[config]\nversion_check = false\n");
+    Ok(content)
+}

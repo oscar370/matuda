@@ -144,9 +144,7 @@ impl AppManager {
     }
 
     pub fn write_config(&self, config: &ConfigToml) -> Result<(), AppManagerError> {
-        let mut content = toml::to_string(config)?;
-        content.push_str("\n[config]\nversion_check = false\n");
-        fs::write(&self.config_path, content)?;
+        fs::write(&self.config_path, shared::to_matugen_toml(config)?)?;
         Ok(())
     }
 
