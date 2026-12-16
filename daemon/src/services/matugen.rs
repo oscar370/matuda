@@ -1,61 +1,70 @@
 use crate::models::args::Args;
 use shared::ConfigToml;
-use std::{error::Error, path::PathBuf, process::Command};
+use std::{error::Error, ffi::OsString, path::Path, process::Command};
 
-pub fn generate_colors(
-    image_path: &PathBuf,
-    args: &Args,
-    config: &ConfigToml,
-) -> Result<(), Box<dyn Error>> {
-    let output = Command::new(&args.matugen_path)
-        .arg("image")
-        .arg(image_path)
-        .arg("-t")
-        .arg(&config.app.color_schema)
-        .arg("--contrast")
-        .arg(config.app.contrast.to_string())
-        .arg("-m")
-        .arg(&config.app.mode)
-        .arg("-r")
-        .arg(&config.app.resize_filter)
-        .arg("-c")
-        .arg(&args.config_path)
-        .arg("--fallback-color")
-        .arg(&config.app.fallback_color.replace('#', ""))
-        .arg("--prefer")
-        .arg(&config.app.prefer)
-        .status()?;
+pub fn image_args(image: &Path, args: &Args, config: &ConfigToml) -> Vec<OsString> {
+    let mut argv: Vec<OsString> = vec!["image".into(), image.into()];
+    argv.extend(
+        [
+            "-t",
+            &config.app.color_schema,
+            "--contrast",
+            &config.app.contrast.to_string(),
+            "-m",
+            &config.app.mode,
+            "-r",
+            &config.app.resize_filter,
+            "-c",
+            &args.config_path,
+            "--fallback-color",
+            &config.app.fallback_color.replace('#', ""),
+            "--prefer",
+            &config.app.prefer,
+        ]
+        .map(OsString::from),
+    );
+    argv
+}
 
-    if !output.success() {
+pub fn fallback_args(args: &Args, config: &ConfigToml) -> Vec<OsString> {
+    [
+        "color",
+        "hex",
+        &config.app.fallback_color.replace('#', ""),
+        "-t",
+        &config.app.color_schema,
+        "--contrast",
+        &config.app.contrast.to_string(),
+        "-m",
+        &config.app.mode,
+        "-r",
+        &config.app.resize_filter,
+        "-c",
+        &args.config_path,
+    ]
+    .map(OsString::from)
+    .to_vec()
+}
+
+fn run(bin: &str, argv: &[OsString]) -> Result<(), Box<dyn Error>> {
+    let status = Command::new(bin).args(argv).status()?;
+
+    if !status.success() {
         return Err("Failed to execute Matugen".into());
     }
 
-    println!("[INFO] Matugen command completed with {}", output);
+    println!("[INFO] Matugen command completed with {}", status);
     Ok(())
 }
 
+pub fn generate_colors(
+    image_path: &Path,
+    args: &Args,
+    config: &ConfigToml,
+) -> Result<(), Box<dyn Error>> {
+    run(&args.matugen_path, &image_args(image_path, args, config))
+}
+
 pub fn generate_with_fallback(args: &Args, config: &ConfigToml) -> Result<(), Box<dyn Error>> {
-    let output = Command::new(&args.matugen_path)
-        .arg("color")
-        .arg("hex")
-        .arg(&config.app.fallback_color.replace("#", ""))
-        .arg("-t")
-        .arg(&config.app.color_schema)
-        .arg("--contrast")
-        .arg(&config.app.contrast.to_string())
-        .arg("-m")
-        .arg(&config.app.mode)
-        .arg("-r")
-        .arg(&config.app.resize_filter)
-        .arg("-c")
-        .arg(&args.config_path)
-        .status()?;
-
-    if !output.success() {
-        return Err("Failed to execute Matugen".into());
-    }
-
-    println!("[INFO] Matugen command completed with {}", output);
-
-    Ok(())
+    run(&args.matugen_path, &fallback_args(args, config))
 }

@@ -1,6 +1,6 @@
-use std::{error::Error, fs::File, io::Read, path::PathBuf};
+use std::{error::Error, fs::File, io::Read, path::Path};
 
-pub fn get_image_extension(path: &PathBuf) -> Result<String, Box<dyn Error>> {
+pub fn get_image_extension(path: &Path) -> Result<String, Box<dyn Error>> {
     let mut file = File::open(path)?;
     let mut buffer = [0; 16];
 

@@ -12,6 +12,5 @@ pub fn get_config(path: &str) -> Result<ConfigToml, Box<dyn Error>> {
 }
 
 pub fn init_args() -> Args {
-    let args = Args::parse();
-    args
+    Args::parse()
 }
