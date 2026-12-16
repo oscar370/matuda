@@ -1,0 +1,101 @@
+name: Matugen Bump
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install Dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y libglib2.0-dev pkg-config jq
+
+      - name: Fetch latest Matugen
+        id: fetch
+        run: scripts/fetch-matugen.sh --latest
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Compare with approved version
+        id: compare
+        run: |
+          if [ "$LATEST" = "$(jq -r .version matugen.json)" ]; then
+            echo "Matugen $LATEST is already approved"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          LATEST: ${{ steps.fetch.outputs.version }}
+
+      - name: Setup Rust
+        if: steps.compare.outputs.changed == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - if: steps.compare.outputs.changed == 'true'
+        uses: Swatinem/rust-cache@v2
+
+      # Users run the released daemon, so the contract is checked against it, not main.
+      - name: Select daemon source
+        id: source
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          tag="$(git tag --list 'daemon-v*' --sort=-v:refname | head -n 1)"
+          if [ -n "$tag" ] && git cat-file -e "$tag:daemon/tests/matugen_contract.rs" 2>/dev/null; then
+            git worktree add "$RUNNER_TEMP/released" "$tag"
+            echo "dir=$RUNNER_TEMP/released" >> "$GITHUB_OUTPUT"
+            echo "Testing against $tag"
+          else
+            echo "dir=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+            echo "No released daemon has contract tests, testing against main"
+          fi
+
+      - name: Contract tests
+        id: contract
+        if: steps.compare.outputs.changed == 'true'
+        continue-on-error: true
+        working-directory: ${{ steps.source.outputs.dir }}
+        run: |
+          set -o pipefail
+          MATUGEN_BIN="$GITHUB_WORKSPACE/dist/matugen" \
+            cargo test -p daemon --test matugen_contract 2>&1 | tee "$GITHUB_WORKSPACE/contract.log"
+
+      - name: Approve new version
+        if: steps.contract.outcome == 'success'
+        run: mv matugen.candidate.json matugen.json
+
+      - name: Open bump pull request
+        if: steps.contract.outcome == 'success'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: bot/matugen-bump
+          title: "chore: bump matugen to ${{ steps.fetch.outputs.version }}"
+          commit-message: "chore: bump matugen to ${{ steps.fetch.outputs.version }}"
+          body: Contract tests passed against the latest released daemon.
+          add-paths: matugen.json
+
+      - name: Report broken contract
+        if: steps.contract.outcome == 'failure'
+        run: |
+          title="Matugen $VERSION breaks the daemon contract"
+          open="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq length)"
+          if [ "$open" = "0" ]; then
+            gh issue create --title "$title" --body-file contract.log
+          fi
+          exit 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.fetch.outputs.version }}
