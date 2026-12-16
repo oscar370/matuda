@@ -16,7 +16,9 @@ fn main() {
     });
 
     for uri in rx {
-        if let Err(e) = core::processor::process_new_wallpaper(uri, &args, &config) {
+        if let Err(e) =
+            core::processor::process_new_wallpaper(uri, &args, &config, &std::env::temp_dir())
+        {
             eprintln!("[ERROR] Processor failed: {}", e);
         }
     }

@@ -4,12 +4,13 @@ use crate::{
     utils::{images, paths},
 };
 use shared::ConfigToml;
-use std::{error::Error, fs};
+use std::{error::Error, fs, path::Path};
 
 pub fn process_new_wallpaper(
     uri: String,
     args: &Args,
     config: &ConfigToml,
+    temp_dir: &Path,
 ) -> Result<(), Box<dyn Error>> {
     let white_list_formats = ["png", "jpg"];
     let path = paths::get_clean_uri(uri);
@@ -18,7 +19,7 @@ pub fn process_new_wallpaper(
     println!("[INFO] Wallpaper path: {}", path.display());
 
     let ext = images::get_image_extension(&path)?;
-    let temp_path = std::env::temp_dir().join(format!("current_wallpaper.{}", ext));
+    let temp_path = temp_dir.join(format!("current_wallpaper.{}", ext));
 
     let _ = fs::remove_file(&temp_path);
     fs::copy(&path, &temp_path)?;
