@@ -5,18 +5,48 @@ on:
     tags:
       - "matuda-v*"
 
-jobs:
-  publish-tauri:
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: "ubuntu-24.04"
-            args: ""
+permissions:
+  contents: write
 
-    runs-on: ${{ matrix.platform }}
+jobs:
+  # Both build jobs upload to this draft: letting each one create it could produce two drafts,
+  # because the API cannot look up a draft release by tag.
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      release-id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: check version matches tag
+        run: |
+          version="$(jq -r .version frontend/src-tauri/tauri.conf.json)"
+          if [ "matuda-v$version" != "$TAG" ]; then
+            echo "::error::tauri.conf.json version ($version) does not match tag $TAG"
+            exit 1
+          fi
+        env:
+          TAG: ${{ github.ref_name }}
+
+      - name: create draft release
+        id: release
+        run: |
+          id="$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$TAG" \
+            -f name="Matuda v${TAG#matuda-v}" \
+            -f body="See the assets to download this version and install." \
+            -F draft=true \
+            -F prerelease=false \
+            --jq .id)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+
+  # deb/rpm are built on Ubuntu so they link against an older glibc than Arch's.
+  build-packages:
+    needs: create-release
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
@@ -34,11 +64,6 @@ jobs:
 
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-
-      - name: install tauri-cli appimage fix
-        run: cargo install tauri-cli --locked --git https://github.com/tauri-apps/tauri --branch feat/truly-portable-appimage
 
       - name: install dependencies
         run: |
@@ -52,29 +77,93 @@ jobs:
             libgtk-3-dev \
             libayatana-appindicator3-dev \
             librsvg2-dev \
-            libfuse2 \
             libsoup-3.0-dev \
             libwebkit2gtk-4.1-dev \
             patchelf \
             xdg-utils \
-            gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-bad \
-            fonts-noto-color-emoji \
-            pkg-config \
-            unzip
+            pkg-config
 
       - name: install frontend dependencies
         run: pnpm install
 
       - uses: tauri-apps/tauri-action@v0.6.2
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          releaseId: ${{ needs.create-release.outputs.release-id }}
+          args: "--bundles deb,rpm"
+
+  # The AppImage is built on Arch to bundle pkgforge-dev's debloated libraries
+  # (Mesa without LLVM, trimmed WebKitGTK/GTK3), which keeps it much smaller.
+  build-appimage:
+    needs: create-release
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel \
+            git \
+            curl \
+            wget \
+            file \
+            zstd \
+            openssl \
+            gtk3 \
+            libayatana-appindicator \
+            librsvg \
+            libsoup3 \
+            webkit2gtk-4.1 \
+            patchelf \
+            xdg-utils \
+            gst-plugins-base \
+            gst-plugins-bad \
+            noto-fonts-emoji \
+            pkgconf \
+            unzip
+
+      - name: install debloated packages
+        run: |
+          curl -fsSLo /tmp/get-debloated-pkgs.sh \
+            https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/main/useful-tools/get-debloated-pkgs.sh
+          sh /tmp/get-debloated-pkgs.sh --add-opengl \
+            webkit2gtk-4.1-mini \
+            gtk3-mini \
+            librsvg-mini \
+            gdk-pixbuf2-mini \
+            libxml2-mini \
+            icu-mini \
+            opus-mini
+
+      - uses: actions/checkout@v6
+
+      - name: install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "latest"
+
+      - name: setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: "pnpm"
+          cache-dependency-path: "pnpm-lock.yaml"
+
+      - name: install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: install tauri-cli appimage fix
+        run: cargo install tauri-cli --locked --git https://github.com/tauri-apps/tauri --branch feat/truly-portable-appimage
+
+      - name: install frontend dependencies
+        run: pnpm install
+
+      - uses: tauri-apps/tauri-action@v0.6.2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
           TAURI_BUNDLER_NEW_APPIMAGE_FORMAT: "true"
         with:
-          tagName: matuda-v__VERSION__
-          releaseName: "Matuda v__VERSION__"
-          releaseBody: "See the assets to download this version and install."
-          releaseDraft: true
-          prerelease: false
+          releaseId: ${{ needs.create-release.outputs.release-id }}
           tauriScript: "cargo tauri"
-          args: ${{ matrix.args }}
+          args: "--bundles appimage"
