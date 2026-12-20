@@ -47,7 +47,7 @@ jobs:
         run: pnpm install
 
       # Without tagName/releaseId, tauri-action only builds: no release is created.
-      - uses: tauri-apps/tauri-action@v0.6.2
+      - uses: tauri-apps/tauri-action@v1.0.1
         with:
           args: "--bundles deb,rpm"
 
@@ -125,7 +125,7 @@ jobs:
       - name: install frontend dependencies
         run: pnpm install
 
-      - uses: tauri-apps/tauri-action@v0.6.2
+      - uses: tauri-apps/tauri-action@v1.0.1
         env:
           TAURI_BUNDLER_NEW_APPIMAGE_FORMAT: "true"
         with:
